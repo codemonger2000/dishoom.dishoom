@@ -192,6 +192,8 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #arcList li em{font-style:normal;font:11px/1 'Bungee',sans-serif;padding:4px 7px 3px;border:2px solid var(--ink);border-radius:99px;background:var(--yellow)}
 #arcList li em.lost{background:var(--red)}
 #arcList li em.key{background:var(--cream2)}
+#arcList li em.play{background:var(--pink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+#arcList li em.play:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 #arcList li.none{cursor:default;display:block;font-weight:700}
 #arcList li.back{cursor:pointer;background:var(--cream2);font-weight:700}
 #arcList li.lvhead{cursor:default;display:block;background:var(--yellow);margin:0 -12px;padding:7px 12px;border-bottom:3px solid var(--ink)}
@@ -699,7 +701,7 @@ const HENCH=[
 ];
 const BOSSES={
  bollywood:{name:"Seth Dhanraj",skin:"#b07a50",hair:"#d6d6d6",shirt:"#f2efe6",pants:"#e6e0d0",shades:true,mus:true,chain:true,boss:true,hs:"short"},
- kollywood:{name:"Periya Annachi",skin:"#7a4a2e",hair:"#111111",shirt:"#8a1a1a",lower:"lungi",lungi:"#f4f1e8",lungi2:"#c22222",mus:true,chain:true,boss:true,hs:"short"},
+ kollywood:{name:"Assault Shekhar",skin:"#7a4a2e",hair:"#111111",shirt:"#8a1a1a",lower:"lungi",lungi:"#f4f1e8",lungi2:"#c22222",mus:true,chain:true,boss:true,hs:"short"},
  tollywood:{name:"Bhairava",skin:"#8a5634",hair:"#111111",shirt:"#1a1a1a",lower:"lungi",lungi:"#1a1a1a",lungi2:"#d9b44a",beard:true,boss:true,hs:"long",band:"#c22222"},
  mollywood:{name:"Shekharan Muthalali",skin:"#a87048",hair:"#e0e0e0",shirt:"#f2efe6",lower:"lungi",lungi:"#f4f1e8",lungi2:"#d9b44a",mus:true,shades:true,chain:true,boss:true,hs:"bald"},
  sandalwood:{name:"Kotwal Rangappa",skin:"#8a5a38",hair:"#111111",shirt:"#3a2a1a",jacket:"#1a1a1a",pants:"#1a1a1a",beard:true,shades:true,coat:true,boss:true,hs:"long"},
@@ -810,9 +812,9 @@ const VILL={};VILL.bollywood=[null,
 const LV=[null,{n:"LEVEL 1",sub:"THE STREETS"},{n:"LEVEL 2",sub:"THE DOCKS"},{n:"FINAL LEVEL",sub:"THE VILLAIN'S DEN"}];
 const vb=(ind,name,title)=>Object.assign({},BOSSES[ind],{name,title,boss:true});
 VILL.kollywood=[null,
- {name:"Vettai Velu",title:"THE MARKET ROWDY",skin:"#7a4a2e",hair:"#111111",shirt:"#2a6a4a",sleeve:"skin",lower:"lungi",lungi:"#e8e2d0",lungi2:"#2a6a4a",mus:true,bulk:true,boss:true,hs:"short"},
- {name:"Sardar Maari",title:"THE HARBOUR BOSS",skin:"#8a5634",hair:"#141414",shirt:"#1a1a1a",jacket:"#5a1a1a",pants:"#1a1a1a",shades:true,beard:true,coat:true,boss:true,hs:"long"},
- vb('kollywood',"Periya Annachi","THE KINGPIN")];
+ {name:"Pattasu Balu",title:"THE MARKET ROWDY",skin:"#7a4a2e",hair:"#111111",shirt:"#2a6a4a",sleeve:"skin",lower:"lungi",lungi:"#e8e2d0",lungi2:"#2a6a4a",mus:true,bulk:true,boss:true,hs:"short"},
+ {name:"Mayilvaaganam",title:"THE HARBOUR BOSS",skin:"#8a5634",hair:"#141414",shirt:"#1a1a1a",jacket:"#5a1a1a",pants:"#1a1a1a",shades:true,beard:true,coat:true,boss:true,hs:"long"},
+ vb('kollywood',"Assault Shekhar","THE KINGPIN")];
 VILL.tollywood=[null,
  {name:"Guntur Gopi",title:"THE FACTION GOON",skin:"#8a5634",hair:"#111111",shirt:"#f2efe6",sleeve:"skin",lower:"lungi",lungi:"#f2efe6",lungi2:"#c22222",mus:true,bulk:true,boss:true,hs:"short",band:"#c22222"},
  {name:"Katti Rangadu",title:"THE SMUGGLER",skin:"#9a6440",hair:"#141414",shirt:"#3a2a5a",jacket:"#1a1a1a",pants:"#1a1a1a",stub:true,shades:true,coat:true,boss:true,hs:"spiky"},
@@ -832,7 +834,7 @@ VILL.hollywood=[null,
 let VILLAINS=VILL.bollywood;
 const QBS={bollywood:QB,kollywood:QB_K,tollywood:QB_T,mollywood:QB_M,sandalwood:QB_S,hollywood:QB_H};
 const LIVE=Object.keys(QBS);
-const SAVE=ind=>`ddb7-${TODAY}-${ind}`;
+const SAVE=(ind,day=DAY)=>`ddb7-${dateForDay(day)}-${ind}`;
 
 let MODE='menu',SEL=LS.get('dd-sel')||'bollywood',S=null,RES=null,T=0;
 function setMode(m){MODE=m;document.body.classList.toggle('ingame',m==='game');if(m!=='game')$('.crt').style.maxWidth='';$('#pMenu').classList.toggle('hidden',m!=='menu');$('#pGame').classList.toggle('hidden',m!=='game');$('#pRes').classList.toggle('hidden',m!=='results');document.body.classList.remove('kb');window.scrollTo(0,0);$('#tStart').lastChild.textContent=m==='results'?'MENU':m==='game'?'QUIT':'START'}
@@ -862,16 +864,16 @@ document.addEventListener('keydown',e=>{
 function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 
 /* ---------- run setup ---------- */
-function startRun(ind,practice){
- const seed=practice?(Math.random()*1e9)|0:hash(TODAY+ind+'boxing');const r=rng(seed);
- VILLAINS=VILL[ind];const pools=makePools(ind,practice,r);
- S={ind,practice,pools,r,hero:heroOf(ind),lv:1,vhp:NEED[1],hp:HEARTS,log:[],phase:'intro',introT:2.6,q:null,left:0,
+function startRun(ind,practice,day=DAY){
+ const seed=practice?(Math.random()*1e9)|0:hash(dateForDay(day)+ind+'boxing');const r=rng(seed);
+ VILLAINS=VILL[ind];const pools=makePools(ind,practice,r,day);
+ S={ind,practice,day,pools,r,hero:heroOf(ind),lv:1,vhp:NEED[1],hp:HEARTS,log:[],phase:'intro',introT:2.6,q:null,left:0,
   anim:{who:null,t:0},pops:[],shake:0,flash:0,vFall:null,hFall:null,id:Math.random()};
  setMode('game');introText();startMusic(1);$('#opts').innerHTML='';$('#fb').textContent='';$('#fb').className='';
- $('#tbar').classList.add('off');$('#tfill').style.width='100%';$('#tnum').textContent='';$('#fin').classList.add('hidden');$('#qLbl').textContent=practice?'PRACTICE ROUND':INDUSTRIES[ind].name.toUpperCase();
+ $('#tbar').classList.add('off');$('#tfill').style.width='100%';$('#tnum').textContent='';$('#fin').classList.add('hidden');$('#qLbl').textContent=practice?'PRACTICE ROUND':INDUSTRIES[ind].name.toUpperCase()+(day!==DAY?' · DAY #'+day:'');
  $('#ans').blur();
 }
-function introText(){const v=VILLAINS[S.lv];$('#qText').textContent=`${LV[S.lv].n} · ${LV[S.lv].sub}. ${v.name} needs ${NEED[S.lv]} right answers to go down. Tap the screen to skip.`;$('#qLbl').textContent=`${LV[S.lv].n} · ${v.name.toUpperCase()}`;fitGame()}
+function introText(){const v=VILLAINS[S.lv];$('#qText').textContent=`${LV[S.lv].n} · ${LV[S.lv].sub}. ${v.name} needs ${NEED[S.lv]} right answers to go down. Tap the screen to skip.`;$('#qLbl').textContent=`${LV[S.lv].n} · ${v.name.toUpperCase()}`+(S.day&&S.day!==DAY?` · DAY #${S.day}`:'');fitGame()}
 function finisherNext(){return S.vhp===1}
 function drawQ(){const P=S.pools[S.lv];const typed=finisherNext()&&P.t.length;const list=typed?P.t:P.c;
  if(!list.length){P.c=shuffle(QBS[S.ind].filter(q=>q.l===S.lv&&q.c&&!q.x),S.r);return P.c.shift()}return list.shift()}
@@ -880,7 +882,7 @@ function drawQ(){const P=S.pools[S.lv];const typed=finisherNext()&&P.t.length;co
 function ask(){
  const q=drawQ();S.q=q;S.phase='q';S.total=q.t?T_TYPE:T_MC;S.left=S.total;S.deadline=performance.now()+S.total*1000;S.lastSec=Math.ceil(S.left);timerTick();
  $('#qText').textContent=q.q;$('#fb').textContent='';$('#fb').className='';
- $('#qLbl').textContent=`${LV[S.lv].n} · ${VILLAINS[S.lv].name.toUpperCase()}`;
+ $('#qLbl').textContent=`${LV[S.lv].n} · ${VILLAINS[S.lv].name.toUpperCase()}`+(S.day&&S.day!==DAY?` · DAY #${S.day}`:'');
  const opts=$('#opts'),fin=$('#fin'),a=$('#ans');
  if(q.t){opts.innerHTML='';opts.classList.add('hidden');fin.classList.remove('hidden');a.value='';a.classList.remove('wait');a.placeholder='type your answer';
   if(document.activeElement!==a&&!matchMedia('(pointer:coarse)').matches)a.focus();keepVisible()}
@@ -922,8 +924,8 @@ function villainDown(){S.phase='ko';S.vFall={t:0};snd('mass');$('#ans').blur();
 function heroDown(){S.phase='ko';S.hFall={t:0};$('#ans').blur();const id=S.id;setTimeout(()=>{if(S&&S.id===id)finish(false)},2200)}
 function finish(won){
  stopMusic();
- const rec={day:DAY,ind:S.ind,won,beaten:won?3:S.lv-1,lv:S.lv,log:S.log,hero:S.hero.name};
- if(!S.practice)LS.set(SAVE(S.ind),rec);
+ const rec={day:S.day,ind:S.ind,won,beaten:won?3:S.lv-1,lv:S.lv,log:S.log,hero:S.hero.name};
+ if(!S.practice)LS.set(SAVE(S.ind,S.day),rec);
  const p=S.practice;S=null;showResults(rec,p)}
 
 /* ---------- results ---------- */
@@ -1369,21 +1371,28 @@ function openArc(){const ind=SEL,L=$('#arcList');
  $('#arcT').textContent=INDUSTRIES[ind].name.toUpperCase()+' ARCHIVES';
  const rows=[];for(let d=DAY;d>=1;d--){const date=dateForDay(d),rec=LS.get(`ddb7-${date}-${ind}`);rows.push({d,date,rec})}
  L.innerHTML=rows.map(r=>{const played=r.rec&&r.rec.log;
-  const sub=played?`${r.rec.log.filter(x=>x.ok).length}/${r.rec.log.length} right`:'Answer key';
+  const sub=played?`${r.rec.log.filter(x=>x.ok).length}/${r.rec.log.length} right`:(r.d===DAY?'Today\u2019s fight \u00b7 not played yet':'Missed it \u00b7 still playable');
   const tag=played?(r.rec.won?'CHAMPION':r.rec.beaten+'/3'):'KEY';
-  return `<li data-day="${r.d}"><b>Day #${r.d} · ${esc(fmtDate(r.date))}<br><span>${esc(sub)}</span></b><em class="${played?(r.rec.won?'':'lost'):'key'}">${esc(tag)}</em></li>`}).join('');
- [...L.children].forEach(li=>li.onclick=()=>openArcDay(+li.dataset.day));
+  return `<li data-day="${r.d}">`+
+   `<b>Day #${r.d} \u00b7 ${esc(fmtDate(r.date))}<br><span>${esc(sub)}</span></b>`+
+   (played?'':`<em class="play" data-play="1">\u25b6 PLAY</em>`)+
+   `<em class="${played?(r.rec.won?'':'lost'):'key'}">${esc(tag)}</em></li>`}).join('');
+ [...L.children].forEach(li=>li.onclick=e=>{const d=+li.dataset.day;
+  if(e.target.closest('[data-play]')){closeArc();unlockAudio();snd('ok');startRun(SEL,false,d)}
+  else openArcDay(d)});
  $('#arc').classList.remove('hidden')}
 function openArcDay(day){const ind=SEL,date=dateForDay(day),rec=LS.get(`ddb7-${date}-${ind}`);
  const full=fullDayLog(ind,day),V=VILL[ind];
  const logByKey={};if(rec&&rec.log)rec.log.forEach(x=>{const k=x.lv+'|'+x.q;(logByKey[k]=logByKey[k]||[]).push(x)});
  $('#arcT').textContent=`DAY #${day} · ${fmtDate(date)} · ${INDUSTRIES[ind].name.toUpperCase()}`;
  let html=`<li class="back" data-back="1"><b>← Back to ${esc(INDUSTRIES[ind].name)} archive</b></li>`;
+ if(!rec)html+=`<li data-playday="${day}"><b>Not played yet<br><span>Take on this day\u2019s three villains</span></b><em class="play">\u25b6 PLAY DAY #${day}</em></li>`;
  for(let l=1;l<=3;l++){html+=`<li class="lvhead"><b>${esc(LV[l].n)} · ${esc(LV[l].sub)} · vs ${esc(V[l].name.toUpperCase())}</b></li>`;
   full.filter(q=>q.lv===l).forEach(q=>{const k=l+'|'+q.q,arr=logByKey[k],got=arr&&arr.shift();
    let you='';if(got)you=got.ok?`<span class="you ok">✓ You answered correctly${got.typed?` (${esc(got.given)})`:''}</span>`:`<span class="you bad">✗ You answered: ${esc(got.given||'(timed out)')}</span>`;
    html+=`<li class="qa"><b><span class="qt">${esc(q.q)}</span><span class="at">${esc(q.right)}</span>${you}</b></li>`})}
  $('#arcList').innerHTML=html;$('#arcList').querySelector('[data-back]').onclick=openArc;
+ const pl=$('#arcList').querySelector('[data-playday]');if(pl)pl.onclick=()=>{closeArc();unlockAudio();snd('ok');startRun(ind,false,day)};
  $('#arc').classList.remove('hidden')}
 $('#tArc').onclick=()=>{$('#arc').classList.contains('hidden')?openArc():closeArc()};
 $('#arcX').onclick=closeArc;
@@ -1423,8 +1432,8 @@ function fullDayLog(ind,day){const slot=slotDay(ind,day)-1,D=SCHED[ind][slot],B=
  for(let l=1;l<=3;l++){D[l].c.forEach(i=>{const q=B[i];out.push({lv:l,q:q.q,right:q.c[0],typed:false})});
   D[l].t.forEach(i=>{const q=B[i];out.push({lv:l,q:q.q,right:q.t[0],typed:true})})}
  return out}
-function makePools(ind,practice,r){const B=QBS[ind],D=SCHED[ind],pools={};
- const days=practice?D.slice(0,weekDay(ind)):[D[weekDay(ind)-1]];   /* practice replays never touch a future day */
+function makePools(ind,practice,r,day=DAY){const B=QBS[ind],D=SCHED[ind],pools={};
+ const days=practice?D.slice(0,weekDay(ind)):[D[slotDay(ind,day)-1]];   /* practice replays never touch a future day */
  for(let l=1;l<=3;l++){const c=[],t=[];for(const d of days){d[l].c.forEach(i=>c.push(B[i]));d[l].t.forEach(i=>t.push(B[i]))}pools[l]={c:shuffle(c,r),t:shuffle(t,r)}}
  return pools}
 
